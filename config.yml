@@ -15,7 +15,9 @@ repo_url: https://github.com/SonnyRamirezCS/opportunity-bots
 
 state_file: seen.json
 threads_file: threads.json   # which forum post belongs to which program
-max_posts_per_run: 8       # hard cap so the channel never gets flooded
+timezone: America/Los_Angeles
+posting_hours: [8, 20]     # only post from 8 AM up to 8 PM, so no late night pings
+max_posts_per_run: 8       # most posts in one day. Hard cap so the channel never gets flooded
 seconds_between_posts: 2
 
 # If true, feed items that match no major role are skipped entirely.

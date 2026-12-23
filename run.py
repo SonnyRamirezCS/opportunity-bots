@@ -13,6 +13,7 @@ import argparse
 import datetime as dt
 import os
 import sys
+from zoneinfo import ZoneInfo
 
 import yaml
 
@@ -38,13 +39,21 @@ def main():
                     help="run only one part")
     ap.add_argument("--force-extras", action="store_true",
                     help="post the digest and check-up now, ignoring the schedule")
+    ap.add_argument("--any-time", action="store_true",
+                    help="post even outside posting_hours")
     ap.add_argument("--today", help="pretend today is YYYY-MM-DD (for testing)")
     ap.add_argument("--limit", type=int,
                     help="override max posts for this run")
     args = ap.parse_args()
 
     cfg = load_yaml(args.config)
-    today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
+    # GitHub's clock is UTC, which is already tomorrow by late afternoon here.
+    now = dt.datetime.now(ZoneInfo(cfg.get("timezone", "America/Los_Angeles")))
+    start, end = cfg.get("posting_hours", [8, 20])
+    if not (args.dry_run or args.any_time) and not start <= now.hour < end:
+        print(f"{now:%H:%M} local is outside posting hours, waiting for the next run")
+        return
+    today = dt.date.fromisoformat(args.today) if args.today else now.date()
     programs = load_yaml(args.programs).get("programs", [])
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "")
 
@@ -68,7 +77,12 @@ def main():
     tag_ids = cfg.get("forum_tag_ids") or {}
 
     max_posts = args.limit or cfg.get("max_posts_per_run", 8)
+    if not args.dry_run:
+        # The workflow runs a few times a day, so the cap covers the whole day.
+        midnight = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
+        max_posts = max(0, max_posts - sum(t >= midnight for t in seen.data.values()))
     posted = 0
+    failed = 0
     queue = []
 
     # ---- "this one is closed" replies for deadlines that just passed
@@ -78,11 +92,31 @@ def main():
                 queue.append(item)
         print(f"\n== closed: {len(queue)} post(s) to mark closed")
 
+    # ---- a date in programs.yml got corrected after the post went out
+    corrected = set()
+    if args.only in (None, "deadlines"):
+        for prog, target, old_key, old in deadlines_mod.date_corrections(programs, threads, today):
+            item = deadlines_mod.build_reminder(prog, target, (target - today).days,
+                                                role_ids, reply=True)
+            sooner = target < old
+            item["lead"] = (f"**Date fix: this is due {target:%B} {target.day}, "
+                            f"not {old:%B} {old.day}.**")
+            if not sooner:
+                item["role_ids"], item["role_names"] = [], []
+            item["id"] += "::moved"
+            item["thread_id"] = threads.get(old_key)
+            item["_old_key"] = old_key
+            queue.append(item)
+            corrected.add(prog["name"])
+        print(f"== date fixes: {len(corrected)}")
+
     # ---- deadline reminders, the ones worth seeing
     if args.only in (None, "deadlines"):
         print(f"\n== deadlines ({len(programs)} programs tracked)")
         before = len(queue)
         for prog, target, days_left, mark in deadlines_mod.due_reminders(programs, today):
+            if prog["name"] in corrected:
+                continue        # the date fix covers today
             full = deadlines_mod.build_reminder(prog, target, days_left, role_ids, mark)
             if seen.has(full["source"], full["id"]):
                 continue
@@ -153,10 +187,19 @@ def main():
                 seen.add(item["source"], item["id"])
                 if item.get("thread_key") and result.thread_id and not item.get("thread_id"):
                     threads.set(item["thread_key"], result.thread_id)
+                if item.get("_old_key"):
+                    threads.set(item["thread_key"], item["thread_id"])
+                    threads.forget(item["_old_key"])
+                    # Don't repeat the mark this fix already stood in for.
+                    for p, t, _, mark in deadlines_mod.due_reminders(programs, today):
+                        if deadlines_mod.thread_key(p, t) == item["thread_key"]:
+                            seen.add("deadlines", f"{item['thread_key']}::{mark}")
+        else:
+            failed += 1
 
     skipped = max(0, len(queue) - max_posts)
     if skipped:
-        print(f"{skipped} item(s) held back for tomorrow so the channel does not flood")
+        print(f"{skipped} item(s) held back for later so the channel does not flood")
 
     # ---- weekly digest and monthly check-up, in their own channels
     guild_id = str(cfg.get("guild_id") or "")
@@ -183,6 +226,9 @@ def main():
         threads.save()
 
     print(f"\ndone {dt.datetime.now():%Y-%m-%d %H:%M}: posted {posted}")
+    if failed:
+        # Turns the run red, so GitHub emails whoever owns the repo.
+        sys.exit(f"{failed} post(s) failed, see above")
 
 
 def _post_extra(label, item, section_cfg, on_schedule, args, cfg, seen):

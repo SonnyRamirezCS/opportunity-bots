@@ -25,6 +25,9 @@
 #                         the same as the deadline (conferences)
 #   location              shown on the post. SoCal and virtual stuff always
 #                         goes in; farther away only if there is travel money
+#   deadline_time         optional cutoff time, shown next to the date
+#   previous_names        old names, if you rename a program, so the bot keeps
+#                         using the same forum post
 #   deadline_label        what to call the date. Defaults to "Deadline", or
 #                         "Date" for talks. Use "Registration opens" etc.
 #
@@ -37,23 +40,25 @@ programs:
 
   - name: NASA OSTEM Internships (Summer 2027)
     org: NASA
-    url: https://intern.nasa.gov/
-    deadline: 2027-02-26
-    date_confirmed: false
+    url: https://www.nasa.gov/learning-resources/internship-programs/
+    deadline: 2027-03-01
+    deadline_time: 8:59 PM Pacific
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
     stipend: Paid, varies by center
-    eligibility: US citizen, 2.9 GPA minimum, at least 16 years old, enrolled at least half time. Community college students are eligible.
+    eligibility: US citizen, 3.0 GPA minimum, at least 16 years old, enrolled at least half time. Community college students are eligible.
     summary: One application feeds every NASA center. Pick multiple opportunities inside the portal, do not just submit one.
-    notes: Start the application weeks early. It asks for a transcript and a recommender who has to submit separately.
+    notes: Start the application weeks early. Projects get added over time, so check back for new ones.
     roles: ["Engineering", "Natural Sciences", "Computer Science"]
     tags: [internship]
 
   - name: DOE Community College Internships, CCI (Summer term)
     org: Department of Energy
     url: https://science.osti.gov/wdts/cci
-    deadline: 2027-01-12
-    date_confirmed: false
+    deadline: 2027-01-06
+    deadline_time: 2 PM Pacific (5 PM Eastern)
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
     stipend: Weekly stipend plus travel and housing help
@@ -80,8 +85,9 @@ programs:
   - name: DOE SULI (Summer term)
     org: Department of Energy
     url: https://science.osti.gov/wdts/suli
-    deadline: 2027-01-12
-    date_confirmed: false
+    deadline: 2027-01-06
+    deadline_time: 2 PM Pacific (5 PM Eastern)
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
     eligibility: Undergraduates including community college students who have completed at least one year of college.
@@ -102,16 +108,18 @@ programs:
     roles: ["Engineering", "Natural Sciences", "Computer Science"]
     tags: [internship]
 
-  - name: JPL Student Internships (SIRI and summer programs)
+  - name: JPL Summer Internship Program
+    previous_names: ["JPL Student Internships (SIRI and summer programs)"]
     org: NASA JPL
-    url: https://www.jpl.nasa.gov/careers/internships-and-fellowships/
-    deadline: 2027-01-15
-    date_confirmed: false
+    url: https://www.jpl.nasa.gov/edu/intern/apply/summer-internship-program/
+    deadline: 2027-03-12
+    deadline_time: 5 PM Pacific
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
-    eligibility: SIRI takes local two year college students during the school term and needs a faculty sponsor at your college. Summer programs run on their own calendar.
-    summary: Twenty minutes up the road in Pasadena. The faculty sponsor requirement is the real gate, so talk to a professor long before the deadline.
-    notes: Rolling rather than one hard date for some tracks. Treat this reminder as a nudge to check, not a countdown.
+    eligibility: Enrolled STEM undergrads with a 3.0 GPA, US citizen or permanent resident, free full time for 10 weeks in summer.
+    summary: Ten weeks full time at JPL in Pasadena, paid. Mentors search the applicant pool to pick people, and JPL suggests applying between October and February.
+    notes: Don't wait for the deadline. JPL also has a school-year program called SIRI that needs a faculty sponsor, so check the JPL site for that one.
     roles: ["Engineering", "Natural Sciences", "Computer Science"]
     tags: [internship, research]
 
@@ -131,15 +139,28 @@ programs:
     roles: ["Engineering", "Natural Sciences", "Computer Science", "Math & Data", "Business"]
     tags: [research]
 
-  - name: Caltech SURF and WAVE Fellowships
+  - name: Caltech WAVE Fellows
+    previous_names: ["Caltech SURF and WAVE Fellowships"]
     org: Caltech
-    url: https://sfp.caltech.edu/
-    deadline: 2027-01-13
-    date_confirmed: false
+    url: https://sfp.caltech.edu/undergraduate-research/programs/wavefellows
+    deadline: 2027-01-08
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: false
     eligibility: Check carefully. Some tracks require enrollment at a four year institution, others are open. Worth an email to the program office.
-    summary: Local, well funded, extremely competitive. Needs a research proposal written with a mentor, so it is a months-long process not a weekend one.
+    summary: Ten weeks of paid summer research at Caltech. Local, well funded, extremely competitive. Recommendation letters are due the same day. SURF is a separate program due Feb 22 and gets its own post.
+    roles: ["Natural Sciences", "Engineering"]
+    tags: [research]
+
+  - name: Caltech SURF
+    org: Caltech
+    url: https://sfp.caltech.edu/undergraduate-research/programs/surf/application_information
+    deadline: 2027-02-22
+    date_confirmed: true
+    recurs_annually: true
+    cc_friendly: false
+    eligibility: Continuing undergrads. Check the eligibility page or email the program office if you are at a community college.
+    summary: Ten weeks of paid summer research at Caltech. You need a mentor there and a research proposal written with them, so start reaching out to faculty now.
     roles: ["Natural Sciences", "Engineering"]
     tags: [research]
 
@@ -294,12 +315,13 @@ programs:
     category: scholarship
     org: NOAA
     url: https://www.noaa.gov/office-education/hollings-scholarship
-    deadline: 2027-01-29
-    date_confirmed: false
+    deadline: 2027-01-31
+    deadline_time: 8:59 PM Pacific
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
     stipend: Money for junior and senior year plus a paid summer internship
-    eligibility: Community college students can apply if they are applying to a four year school. You need proof of acceptance by May.
+    eligibility: Community college students transferring to a four year school as juniors in fall 2027 can apply.
     summary: Pays for your last two years and puts you in a paid NOAA internship the summer in between.
     roles: ["Engineering", "Natural Sciences", "Computer Science", "Math & Data"]
     tags: [scholarship]
@@ -309,7 +331,7 @@ programs:
     org: California Student Aid Commission
     url: https://www.csac.ca.gov/post/important-dates-and-deadlines
     deadline: 2027-03-02
-    date_confirmed: false
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
     eligibility: California students. March 2 is the one that matters if you will be at a UC or CSU next year.
@@ -664,11 +686,25 @@ programs:
     org: University of California
     url: https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-transfer/
     deadline: 2027-01-31
-    date_confirmed: false
+    date_confirmed: true
     recurs_annually: true
     cc_friendly: true
     remind_days: [21, 7, 2]
     eligibility: Everyone who sent a UC application for fall 2027.
-    summary: Add your fall grades and spring classes to your UC application. If you skip it, campuses may not see your latest grades.
+    summary: Add your fall grades and spring classes to your UC application. Everyone has to send one, even if nothing changed.
+    roles: ["Engineering", "Natural Sciences", "Computer Science", "Math & Data", "Business"]
+    tags: [transfer]
+
+  - name: CSUN Transfer Application, Fall 2027 (still open)
+    category: transfer
+    org: California State University, Northridge
+    url: https://www.csun.edu/admissions-financial-aid/dates-deadlines
+    deadline: 2027-05-15
+    date_confirmed: true
+    recurs_annually: false
+    cc_friendly: true
+    remind_days: [150, 45, 14, 3]
+    eligibility: Open to all transfer applicants. A few majors close earlier, so check yours.
+    summary: The bot's Cal State post said CSU applications closed November 30, but CSUN is still taking fall 2027 transfer applications until May 15. Other CSUs have their own extended dates, so check the campus you want.
     roles: ["Engineering", "Natural Sciences", "Computer Science", "Math & Data", "Business"]
     tags: [transfer]

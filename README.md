@@ -3,7 +3,7 @@
 Posts internships, REUs, scholarships and conference deadlines into the PSJC
 Discord, and pings only the major roles each one is actually relevant to.
 
-Runs on GitHub Actions once a day. No server, no bot token, no hosting bill,
+Runs on GitHub Actions a few times a day. No server, no bot token, no hosting bill,
 nothing to keep alive in the homelab.
 
 ## What it posts
@@ -31,6 +31,9 @@ qualify, and the link. Every reminder after that is a **reply inside that same
 post**, which bumps it back to the top of the forum instead of making a
 duplicate. If someone deletes the post, the next reminder just starts a new
 one.
+
+If you fix a date in `programs.yml` after a post went out, the bot replies in that
+post with the right date. It pings only if the new date is sooner.
 
 Posts get forum tags automatically (Internship, REU, Scholarship, Conference,
 Talk/Workshop, plus Deadline on anything you apply for) once the tag IDs are
@@ -100,7 +103,8 @@ python run.py --dry-run
 
 **6. Turn it on**
 
-Once the dry run looks right, it runs itself every morning at 8 AM Pacific.
+Once the dry run looks right, it runs itself a few times a day and only
+posts between 8 AM and 8 PM Pacific (`posting_hours` in `config.yml`).
 To post immediately, run the workflow again with the dry run box unchecked.
 
 ## Running it on the home server instead
@@ -142,7 +146,7 @@ Almost everything lives in `config.yml`.
 - Too few? Empty out `locations` to go nationwide, or add categories.
 - Want only things tied to a major? Set `require_role_match: true`.
 
-Anything held back by the cap is not lost, it goes out the next morning.
+Anything held back by the cap is not lost, it goes out the next day.
 
 ## The part that needs a human
 

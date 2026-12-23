@@ -2,8 +2,9 @@ name: Post opportunities
 
 on:
   schedule:
-    # 15:00 UTC is 8:00 AM Pacific during daylight saving, 7:00 AM in winter.
-    - cron: "0 15 * * *"
+    # GitHub starts these hours late, so there are a few tries a day. The first
+    # one inside posting_hours (config.yml) posts, the rest find nothing new.
+    - cron: "23 11,14,17,20 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -13,6 +14,10 @@ on:
 
 permissions:
   contents: write          # needed to commit seen.json back
+
+concurrency:
+  group: post
+  cancel-in-progress: false
 
 jobs:
   post:
@@ -36,11 +41,11 @@ jobs:
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python run.py --dry-run
           else
-            python run.py
+            python run.py ${{ github.event_name == 'workflow_dispatch' && '--any-time' || '' }}
           fi
 
       - name: Save what was posted
-        if: ${{ inputs.dry_run != true }}
+        if: ${{ !cancelled() && inputs.dry_run != true }}
         run: |
           touch threads.json
           if [[ -n "$(git status --porcelain seen.json threads.json)" ]]; then

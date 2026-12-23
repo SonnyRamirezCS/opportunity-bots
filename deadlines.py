@@ -106,6 +106,35 @@ def _fmt(d):
     return f"{d:%B} {d.day}, {d.year}"
 
 
+def moved_from(prog, target, threads, window=120):
+    """If this program's date was corrected after its post went up, return
+    (old_key, old_date) for that post. The window keeps last year's post from
+    being mistaken for this year's."""
+    if threads.get(thread_key(prog, target)):
+        return None
+    names = {prog["name"], *(prog.get("previous_names") or [])}
+    for key in list(threads.data):
+        name, _, raw = key.rpartition("::")
+        if name in names:
+            old = _as_date(raw)
+            if abs((old - target).days) <= window:
+                return key, old
+    return None
+
+
+def date_corrections(programs, threads, today):
+    """Replies that fix the date inside a post that already went out. Only
+    pings when the new date is sooner, since that is the one people can miss."""
+    for prog in programs:
+        deadline = _as_date(prog.get("deadline"))
+        if not deadline:
+            continue
+        target = _next_occurrence(deadline, prog.get("recurs_annually", True), today)
+        moved = moved_from(prog, target, threads) if target else None
+        if moved and moved[1] >= today:
+            yield prog, target, moved[0], moved[1]
+
+
 def build_reminder(prog, target, days_left, role_ids_map, mark=None, reply=False):
     """Turn a due program into the dict discord_client expects.
 
@@ -121,7 +150,7 @@ def build_reminder(prog, target, days_left, role_ids_map, mark=None, reply=False
     urgency = _countdown(days_left, is_talk, label)
 
     fields = [
-        (label, _fmt(target), True),
+        (label, _fmt(target) + (f", {prog['deadline_time']}" if prog.get("deadline_time") and not rolled else ""), True),
         ("Countdown", urgency, True),
     ]
 
