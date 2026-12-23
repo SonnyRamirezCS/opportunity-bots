@@ -135,6 +135,28 @@ def date_corrections(programs, threads, today):
             yield prog, target, moved[0], moved[1]
 
 
+def event_reminders(programs, threads, today, days=2):
+    """For talks whose post was about registration opening: a reply just
+    before the talk itself. No ping, it is for people already following."""
+    for prog in programs:
+        event, d = _as_date(prog.get("event_date")), _as_date(prog.get("deadline"))
+        if category_of(prog) != "talk" or not event or not d or event == d:
+            continue
+        thread_id = threads.get(thread_key(prog, d))
+        left = (event - today).days
+        if not thread_id or not 0 <= left <= days:
+            continue
+        when = {0: "today", 1: "tomorrow"}.get(left, f"in {left} days")
+        yield {
+            "kind": "talk", "title": prog["name"], "url": prog["url"], "thread_name": "",
+            "lead": f"**This talk is {when}, {event:%A %B} {event.day}.**",
+            "description": prog.get("event_notes"),
+            "fields": [("Where", prog["location"], True)] if prog.get("location") else [],
+            "footer": None, "role_ids": [], "tag_ids": [], "thread_id": thread_id,
+            "source": "event", "id": f"{prog['name']}::{event.isoformat()}",
+        }
+
+
 def build_reminder(prog, target, days_left, role_ids_map, mark=None, reply=False):
     """Turn a due program into the dict discord_client expects.
 
@@ -174,7 +196,8 @@ def build_reminder(prog, target, days_left, role_ids_map, mark=None, reply=False
     footer = "" if reply else prog.get("notes", "")
     if not confirmed:
         footer = (footer + "  " if footer else "") + \
-            "Date is from the last cycle and has not been confirmed for this one. Open the link before you plan around it."
+            (prog.get("unconfirmed_note") or "Date is from the last cycle and has not been "
+             "confirmed for this one. Open the link before you plan around it.")
 
     roles = [role_ids_map[r] for r in prog.get("roles", []) if role_ids_map.get(r)]
 

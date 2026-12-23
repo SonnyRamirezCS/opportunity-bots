@@ -113,8 +113,9 @@ role_keywords:
 #       comes from the program's category and tags in programs.yml
 #   deadline
 #       goes on everything you apply or submit for. Talks don't get it.
-#   closed ("Closed", 1550215852111171664) is not used by the bot. Add it by
-#   hand once a deadline passes; a webhook can't change tags after posting.
+#   closed
+#       replaces Deadline once the date passes. Needs DISCORD_BOT_TOKEN; without
+#       it, officers add the tag by hand.
 forum_tag_ids:
   internship: "1550215790333010011"     # Internship
   research: "1550215766819733654"       # REU
@@ -122,6 +123,7 @@ forum_tag_ids:
   conference: "1550215836420014120"     # Conference
   talk: "1553894640208445460"           # Talk/Workshop
   deadline: "1550215732330110996"       # Deadline
+  closed: "1550215852111171664"         # Closed, added by the bot token once a date passes
 
 # ----------------------------------------------------------------- extras
 # Each of these posts to a different channel, so each needs its own webhook.
@@ -139,6 +141,16 @@ extras:
     webhook_secret: DISCORD_TASKBOARD_WEBHOOK_URL
     day_of_month: 1
     days_ahead: 75
+
+# ------------------------------------------------------------ suggestions
+# Members post in this channel, an officer reacts with a check mark, the bot
+# posts it. Needs DISCORD_BOT_TOKEN. Anyone with Manage Messages, Manage Threads,
+# Manage Server or Administrator counts as an officer. Add role names below for
+# officers who don't have those.
+suggestions:
+  enabled: true
+  channel_name: suggest-opportunities
+  officer_roles: []
 
 # ------------------------------------------------------------------ feeds
 feeds:

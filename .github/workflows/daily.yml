@@ -37,6 +37,7 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           DISCORD_ANNOUNCE_WEBHOOK_URL: ${{ secrets.DISCORD_ANNOUNCE_WEBHOOK_URL }}
           DISCORD_TASKBOARD_WEBHOOK_URL: ${{ secrets.DISCORD_TASKBOARD_WEBHOOK_URL }}
+          DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
             python run.py --dry-run
@@ -47,11 +48,11 @@ jobs:
       - name: Save what was posted
         if: ${{ !cancelled() && inputs.dry_run != true }}
         run: |
-          touch threads.json
-          if [[ -n "$(git status --porcelain seen.json threads.json)" ]]; then
+          touch threads.json suggestions.yml
+          if [[ -n "$(git status --porcelain seen.json threads.json suggestions.yml)" ]]; then
             git config user.name "opportunity-bots"
             git config user.email "actions@github.com"
-            git add seen.json threads.json
+            git add seen.json threads.json suggestions.yml
             git commit -m "state: $(date -u +%Y-%m-%d)"
             git pull --rebase
             git push

@@ -38,7 +38,7 @@ def _label(prog):
 
 # --------------------------------------------------------------- closed
 
-def closed_replies(programs, threads, today, grace_days=3):
+def closed_replies(programs, threads, today, grace_days=3, auto_tag=False):
     """Reply items for real deadlines that passed in the last few days.
 
     Only things with an actual deadline get this. Talks and "Starts" events
@@ -60,7 +60,8 @@ def closed_replies(programs, threads, today, grace_days=3):
         if prog.get("recurs_annually", True):
             lines.append(f"It usually comes back around {d:%B} next year, and the bot "
                          f"will make a new post when it does.")
-        lines.append("Officers: add the Closed tag to this post.")
+        if not auto_tag:
+            lines.append("Officers: add the Closed tag to this post.")
         out.append({
             "kind": "closed",
             "title": prog["name"],
@@ -133,7 +134,7 @@ def weekly_digest(programs, threads, today, guild_id, forum_id, days=14):
 # -------------------------------------------------------------- checkup
 
 def officer_checkup(programs, threads, today, guild_id, repo_url=None, lookahead=75,
-                    closed_window=35):
+                    closed_window=35, auto_tag=False):
     check = []
     for prog in programs:
         d = dl._as_date(prog.get("deadline"))
@@ -149,7 +150,7 @@ def officer_checkup(programs, threads, today, guild_id, repo_url=None, lookahead
     check.sort(key=lambda r: r[0])
 
     to_close = []
-    for prog in programs:
+    for prog in [] if auto_tag else programs:
         if _label(prog) != "Deadline":
             continue
         d = dl._as_date(prog.get("deadline"))

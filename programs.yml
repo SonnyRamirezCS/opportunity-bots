@@ -25,6 +25,8 @@
 #                         the same as the deadline (conferences)
 #   location              shown on the post. SoCal and virtual stuff always
 #                         goes in; farther away only if there is travel money
+#   event_notes           shown in the reminder right before a talk
+#   unconfirmed_note      replaces the usual "not confirmed" warning
 #   deadline_time         optional cutoff time, shown next to the date
 #   previous_names        old names, if you rename a program, so the bot keeps
 #                         using the same forum post
@@ -646,6 +648,7 @@ programs:
     recurs_annually: false
     remind_days: [7, 0]
     summary: JPL's Linda Spilker on the edge of the solar system and interstellar space. Free, but register the day it opens.
+    event_notes: Registration is full, but there is a preshow and a standby line.
     roles: ["Natural Sciences", "Engineering"]
     tags: [talk]
 
@@ -662,6 +665,144 @@ programs:
     remind_days: [7, 0]
     summary: A public math talk on combinatorics. Free, but register the day it opens.
     roles: ["Math & Data", "Computer Science"]
+    tags: [talk]
+
+  - name: Caltech Watson Lecture, Woody Fischer
+    category: talk
+    org: Caltech
+    url: https://events.caltech.edu/watson
+    deadline: 2027-01-13
+    deadline_label: Registration opens
+    deadline_time: 10 AM
+    event_date: 2027-02-24
+    location: Beckman Auditorium, Caltech
+    date_confirmed: true
+    recurs_annually: false
+    remind_days: [7, 0]
+    summary: How life learned to pull carbon out of the air, and what that says about future climate change. Free, but seats go fast, so register the day it opens.
+    event_notes: Didn't get a seat? There is usually a standby line at the door.
+    roles: ["Natural Sciences"]
+    tags: [talk]
+
+  - name: Caltech Watson Lecture, Charles Sprenger
+    category: talk
+    org: Caltech
+    url: https://events.caltech.edu/watson
+    deadline: 2027-02-03
+    deadline_label: Registration opens
+    deadline_time: 10 AM
+    event_date: 2027-03-17
+    location: Beckman Auditorium, Caltech
+    date_confirmed: true
+    recurs_annually: false
+    remind_days: [7, 0]
+    summary: The science of how people make decisions, from an economist who runs experiments on it. Free, but seats go fast, so register the day it opens.
+    event_notes: Didn't get a seat? There is usually a standby line at the door.
+    roles: ["Business", "Math & Data"]
+    tags: [talk]
+
+  - name: Caltech Watson Lecture, Lulu Qian
+    category: talk
+    org: Caltech
+    url: https://events.caltech.edu/watson
+    deadline: 2027-03-17
+    deadline_label: Registration opens
+    deadline_time: 10 AM
+    event_date: 2027-04-28
+    location: Beckman Auditorium, Caltech
+    date_confirmed: true
+    recurs_annually: false
+    remind_days: [7, 0]
+    summary: Tiny molecular machines built out of DNA, and giving them simple forms of intelligence. Free, but seats go fast, so register the day it opens.
+    event_notes: Didn't get a seat? There is usually a standby line at the door.
+    roles: ["Natural Sciences", "Engineering", "Computer Science"]
+    tags: [talk]
+
+  - name: Caltech Watson Lecture, Sujit Datta
+    category: talk
+    org: Caltech
+    url: https://events.caltech.edu/watson
+    deadline: 2027-04-07
+    deadline_label: Registration opens
+    deadline_time: 10 AM
+    event_date: 2027-05-19
+    location: Beckman Auditorium, Caltech
+    date_confirmed: true
+    recurs_annually: false
+    remind_days: [7, 0]
+    summary: How microbes behave and move, from the physics side. Free, but seats go fast, so register the day it opens.
+    event_notes: Didn't get a seat? There is usually a standby line at the door.
+    roles: ["Natural Sciences"]
+    tags: [talk]
+
+  - name: Griffith All Space Considered, January
+    category: talk
+    org: Griffith Observatory
+    url: https://griffithobservatory.lacity.gov/visit/calendar/all-space-considered/
+    deadline: 2027-01-21
+    location: Griffith Observatory or YouTube livestream, 7 PM
+    date_confirmed: false
+    unconfirmed_note: It runs the third Thursday of every month. Check the page before you drive over.
+    recurs_annually: false
+    remind_days: [3]
+    summary: Free monthly show on the biggest news in astronomy and space.
+    roles: ["Natural Sciences"]
+    tags: [talk]
+
+  - name: Griffith All Space Considered, February
+    category: talk
+    org: Griffith Observatory
+    url: https://griffithobservatory.lacity.gov/visit/calendar/all-space-considered/
+    deadline: 2027-02-18
+    location: Griffith Observatory or YouTube livestream, 7 PM
+    date_confirmed: false
+    unconfirmed_note: It runs the third Thursday of every month. Check the page before you drive over.
+    recurs_annually: false
+    remind_days: [3]
+    summary: Free monthly show on the biggest news in astronomy and space.
+    roles: ["Natural Sciences"]
+    tags: [talk]
+
+  - name: Griffith All Space Considered, March
+    category: talk
+    org: Griffith Observatory
+    url: https://griffithobservatory.lacity.gov/visit/calendar/all-space-considered/
+    deadline: 2027-03-18
+    location: Griffith Observatory or YouTube livestream, 7 PM
+    date_confirmed: false
+    unconfirmed_note: It runs the third Thursday of every month. Check the page before you drive over.
+    recurs_annually: false
+    remind_days: [3]
+    summary: Free monthly show on the biggest news in astronomy and space.
+    roles: ["Natural Sciences"]
+    tags: [talk]
+
+  - name: Griffith All Space Considered, April
+    category: talk
+    org: Griffith Observatory
+    url: https://griffithobservatory.lacity.gov/visit/calendar/all-space-considered/
+    deadline: 2027-04-15
+    location: Griffith Observatory or YouTube livestream, 7 PM
+    date_confirmed: false
+    unconfirmed_note: It runs the third Thursday of every month. Check the page before you drive over.
+    recurs_annually: false
+    remind_days: [3]
+    summary: Free monthly show on the biggest news in astronomy and space.
+    roles: ["Natural Sciences"]
+    tags: [talk]
+
+  - name: Griffith All Space Considered, May
+    category: talk
+    org: Griffith Observatory
+    url: https://griffithobservatory.lacity.gov/visit/calendar/all-space-considered/
+    deadline: 2027-05-20
+    location: Griffith Observatory or YouTube livestream, 7 PM
+    date_confirmed: false
+    unconfirmed_note: It runs the third Thursday of every month. Check the page before you drive over.
+    recurs_annually: false
+    remind_days: [3]
+    summary: Free monthly show on the biggest news in astronomy and space.
+    roles: ["Natural Sciences"]
     tags: [talk]
 
   # ------------------------------------------------------------ transfer

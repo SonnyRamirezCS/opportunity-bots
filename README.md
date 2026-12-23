@@ -3,12 +3,12 @@
 Posts internships, REUs, scholarships and conference deadlines into the PSJC
 Discord, and pings only the major roles each one is actually relevant to.
 
-Runs on GitHub Actions a few times a day. No server, no bot token, no hosting bill,
+Runs on GitHub Actions a few times a day. No server, no hosting bill,
 nothing to keep alive in the homelab.
 
 ## What it posts
 
-**Deadline reminders** from `programs.yml`, a hand kept calendar of the
+**Deadline reminders** from `programs.yml`, a hand-kept calendar of the
 programs Pierce students can realistically get into: DOE CCI, NASA OSTEM,
 NCAS, JPL, NSF REU season, Jack Kent Cooke transfer scholarship, SACNAS and
 so on. Each program fires at 45, 21, 7 and 2 days out. About 2 to 3 posts a
@@ -50,7 +50,14 @@ Needs the `DISCORD_ANNOUNCE_WEBHOOK_URL` secret.
 that still need checking, and posts that need the Closed tag. Needs the
 `DISCORD_TASKBOARD_WEBHOOK_URL` secret.
 
-Settings for both are under `extras` in `config.yml`. To preview them:
+**Closed tags.** Once a date passes, the bot swaps the Deadline tag for Closed.
+Needs the bot token below.
+
+**Member suggestions.** Members fill in a short template in
+#suggest-opportunities. When an officer reacts with ✅, the bot adds it to
+`suggestions.yml` and posts it. Needs the bot token below.
+
+Settings for the digest and check-up are under `extras` in `config.yml`. To preview them:
 `python run.py --dry-run --force-extras --only digest` (or `--only checkup`).
 
 Talks remind 7 days and 1 day before. Everything else reminds 45, 21, 7 and 2
@@ -106,6 +113,22 @@ python run.py --dry-run
 Once the dry run looks right, it runs itself a few times a day and only
 posts between 8 AM and 8 PM Pacific (`posting_hours` in `config.yml`).
 To post immediately, run the workflow again with the dry run box unchecked.
+
+## Bot token (for Closed tags and suggestions)
+
+1. Go to discord.com/developers/applications, New Application, name it
+   Opportunity Bot.
+2. Bot page: turn on **Message Content Intent** and save. Then Reset Token and copy it.
+3. In this repo: Settings, Secrets and variables, Actions, New repository secret.
+   Name it `DISCORD_BOT_TOKEN` and paste the token. Never put it anywhere else.
+4. General Information page: copy the Application ID. Put it in this link in place
+   of APP_ID, open it, and add the bot to the server:
+   `https://discord.com/oauth2/authorize?client_id=APP_ID&scope=bot&permissions=17179937856`
+5. Make a text channel called `suggest-opportunities`. If it or #opportunities is
+   private, add the bot to it. The bot posts the template itself, then you can pin it.
+
+An officer is anyone who can manage messages, threads or the server. Add other role
+names under `suggestions` in `config.yml`.
 
 ## Running it on the home server instead
 
@@ -174,6 +197,9 @@ president knows it is their job.
 | `deadlines.py` | works out which reminders are due |
 | `extras.py` | closed replies, weekly digest, monthly check-up |
 | `discord_client.py` | builds and sends the webhook post |
+| `discord_bot.py` | Closed tags and member suggestions (needs the bot token) |
+| `suggestions.yml` | approved member suggestions, written by the bot |
+| `tests/` | run with `python -m pytest -q` |
 | `state.py` | `seen.json` and `threads.json` |
 | `seen.json` | every reminder already sent, so nothing posts twice |
 | `threads.json` | which forum post belongs to which program, so reminders reply there |

@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import yaml
 
 import deadlines as deadlines_mod
+import discord_bot
 import extras
 import sources as sources_mod
 from discord_client import DiscordPoster, build_item
@@ -25,6 +26,8 @@ from state import Seen, Threads
 
 
 def load_yaml(path):
+    if not os.path.exists(path) and path.endswith("suggestions.yml"):
+        return {}
     with open(path) as fh:
         return yaml.safe_load(fh) or {}
 
@@ -35,7 +38,7 @@ def main():
     ap.add_argument("--programs", default="programs.yml")
     ap.add_argument("--dry-run", action="store_true",
                     help="print instead of posting, and do not touch seen.json")
-    ap.add_argument("--only", choices=["feeds", "deadlines", "closed", "digest", "checkup"],
+    ap.add_argument("--only", choices=["feeds", "deadlines", "closed", "digest", "checkup", "suggestions"],
                     help="run only one part")
     ap.add_argument("--force-extras", action="store_true",
                     help="post the digest and check-up now, ignoring the schedule")
@@ -55,7 +58,11 @@ def main():
         return
     today = dt.date.fromisoformat(args.today) if args.today else now.date()
     programs = load_yaml(args.programs).get("programs", [])
+    sugg_file = cfg.get("suggestions_file", "suggestions.yml")
+    suggested = load_yaml(sugg_file).get("programs") or []
+    programs += suggested
     webhook = os.environ.get("DISCORD_WEBHOOK_URL", "")
+    token = os.environ.get("DISCORD_BOT_TOKEN", "")
 
     if not webhook and not args.dry_run:
         sys.exit("DISCORD_WEBHOOK_URL is not set. Add it as a repo secret, "
@@ -80,14 +87,33 @@ def main():
     if not args.dry_run:
         # The workflow runs a few times a day, so the cap covers the whole day.
         midnight = now.replace(hour=0, minute=0, second=0, microsecond=0).timestamp()
-        max_posts = max(0, max_posts - sum(t >= midnight for t in seen.data.values()))
+        max_posts = max(0, max_posts - seen.posts_since(midnight))
     posted = 0
     failed = 0
     queue = []
 
+    # ---- member suggestions an officer approved
+    if args.only in (None, "suggestions"):
+        scfg = cfg.get("suggestions") or {}
+        print("\n== suggestions")
+        if not token or args.dry_run or not scfg.get("enabled", True):
+            print("  off (needs DISCORD_BOT_TOKEN and a real run)")
+        else:
+            try:
+                new = discord_bot.read_suggestions(
+                    discord_bot.Bot(token), scfg, str(cfg.get("guild_id")), programs,
+                    seen, today, role_rules)
+                if new:
+                    suggested += new
+                    programs += new
+                    discord_bot.save_suggestions(sugg_file, suggested)
+            except Exception as exc:        # never let this block the deadlines
+                print(f"  suggestions failed: {exc}")
+                failed += 1
+
     # ---- "this one is closed" replies for deadlines that just passed
     if args.only in (None, "closed"):
-        for item in extras.closed_replies(programs, threads, today):
+        for item in extras.closed_replies(programs, threads, today, auto_tag=bool(token)):
             if not seen.has(item["source"], item["id"]):
                 queue.append(item)
         print(f"\n== closed: {len(queue)} post(s) to mark closed")
@@ -109,6 +135,12 @@ def main():
             queue.append(item)
             corrected.add(prog["name"])
         print(f"== date fixes: {len(corrected)}")
+
+    # ---- the talk itself, for posts that were about registration
+    if args.only in (None, "deadlines"):
+        for item in deadlines_mod.event_reminders(programs, threads, today):
+            if not seen.has(item["source"], item["id"]):
+                queue.append(item)
 
     # ---- deadline reminders, the ones worth seeing
     if args.only in (None, "deadlines"):
@@ -184,6 +216,7 @@ def main():
         if result:
             posted += 1
             if not args.dry_run:
+                seen.count_post()
                 seen.add(item["source"], item["id"])
                 if item.get("thread_key") and result.thread_id and not item.get("thread_id"):
                     threads.set(item["thread_key"], result.thread_id)
@@ -201,6 +234,13 @@ def main():
     if skipped:
         print(f"{skipped} item(s) held back for later so the channel does not flood")
 
+    # ---- Closed tags, after the "this one is closed" replies
+    if token and not args.dry_run and args.only in (None, "closed"):
+        print("\n== closed tags")
+        _, errors = discord_bot.tag_closed(discord_bot.Bot(token), programs, threads,
+                                           seen, today, tag_ids)
+        failed += errors
+
     # ---- weekly digest and monthly check-up, in their own channels
     guild_id = str(cfg.get("guild_id") or "")
     forum_id = str(cfg.get("forum_channel_id") or "")
@@ -216,7 +256,7 @@ def main():
     if args.only in (None, "checkup"):
         ccfg = extras_cfg.get("officer_checkup") or {}
         checkup = extras.officer_checkup(programs, threads, today, guild_id,
-                                         repo_url=cfg.get("repo_url"),
+                                         repo_url=cfg.get("repo_url"), auto_tag=bool(token),
                                          lookahead=ccfg.get("days_ahead", 75))
         on_schedule = today.day >= ccfg.get("day_of_month", 1)
         posted += _post_extra("officer check-up", checkup, ccfg, on_schedule, args, cfg, seen)
@@ -228,7 +268,7 @@ def main():
     print(f"\ndone {dt.datetime.now():%Y-%m-%d %H:%M}: posted {posted}")
     if failed:
         # Turns the run red, so GitHub emails whoever owns the repo.
-        sys.exit(f"{failed} post(s) failed, see above")
+        sys.exit(f"{failed} thing(s) failed, see above")
 
 
 def _post_extra(label, item, section_cfg, on_schedule, args, cfg, seen):

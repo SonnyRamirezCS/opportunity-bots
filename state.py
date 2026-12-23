@@ -37,12 +37,20 @@ class Seen:
     def __init__(self, path="seen.json"):
         self.path = path
         self.data = _load(path)
+        self.posts = self.data.pop("_posts", [])
 
     def has(self, source, identifier):
         return key_for(source, identifier) in self.data
 
     def add(self, source, identifier):
         self.data[key_for(source, identifier)] = int(time.time())
+
+    def posts_since(self, ts):
+        """How many went out since then. A list under "_posts" keeps count."""
+        return sum(t >= ts for t in self.posts)
+
+    def count_post(self):
+        self.posts.append(int(time.time()))
 
     def prune(self):
         cutoff = time.time() - KEEP_DAYS * 86400
@@ -51,7 +59,9 @@ class Seen:
     def save(self):
         self.prune()
         with open(self.path, "w") as fh:
-            json.dump(self.data, fh, indent=0, sort_keys=True)
+            recent = [t for t in self.posts if t >= time.time() - 2 * 86400]
+            json.dump(self.data | ({"_posts": recent} if recent else {}), fh,
+                      indent=0, sort_keys=True)
         print(f"state: {len(self.data)} entries in {self.path}")
 
 
