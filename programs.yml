@@ -49,7 +49,7 @@ programs:
     recurs_annually: true
     cc_friendly: true
     stipend: Paid, varies by center
-    eligibility: US citizen, 3.0 GPA minimum, at least 16 years old, enrolled at least half time. Community college students are eligible.
+    eligibility: US citizen, 3.0 GPA minimum, 18 or older by the first day of the session, enrolled part time or full time. Community college students are eligible.
     summary: One application feeds every NASA center. Pick multiple opportunities inside the portal, do not just submit one.
     notes: Start the application weeks early. Projects get added over time, so check back for new ones.
     roles: ["Engineering", "Natural Sciences", "Computer Science"]
@@ -113,7 +113,7 @@ programs:
   - name: JPL Summer Internship Program
     previous_names: ["JPL Student Internships (SIRI and summer programs)"]
     org: NASA JPL
-    url: https://www.jpl.nasa.gov/edu/intern/apply/summer-internship-program/
+    url: https://www.jpl.nasa.gov/edu/internships/apply/jpl-summer-internship-program/
     deadline: 2027-03-12
     deadline_time: 5 PM Pacific
     date_confirmed: true
@@ -166,6 +166,19 @@ programs:
     roles: ["Natural Sciences", "Engineering"]
     tags: [research]
 
+  - name: Cal-Bridge Summer 2027
+    org: Cal-Bridge
+    url: https://calbridge.secure-platform.com/summerprogram
+    deadline: 2027-02-01
+    date_confirmed: true
+    recurs_annually: false
+    cc_friendly: true
+    stipend: Stipend, with travel and housing covered
+    eligibility: Students at a California community college or CSU, 18 or older by the start of the program, going into physics, astronomy, computer science, math or a related field. US citizen, permanent resident, AB540 or DACA.
+    summary: Paid summer research for community college and CSU students, so you are not up against the whole country. Decisions go out March 1.
+    roles: ["Natural Sciences", "Computer Science", "Engineering", "Math & Data"]
+    tags: [research]
+
   # --------------------------------------------------------- scholarships
 
   - name: Jack Kent Cooke Undergraduate Transfer Scholarship
@@ -202,7 +215,7 @@ programs:
     date_confirmed: false
     recurs_annually: true
     cc_friendly: true
-    eligibility: Hispanic heritage, 2.5 GPA for undergraduates, US citizen or eligible non-citizen. Community college students qualify.
+    eligibility: Hispanic heritage, 2.5 GPA for undergraduates, US citizen, permanent resident or DACA. Last cycle you had to be headed to a four year university full time that fall, so it fits if you are transferring.
     summary: One application puts you in front of a large pool of corporate and foundation awards.
     roles: ["Engineering", "Natural Sciences", "Computer Science", "Math & Data", "Business"]
     tags: [scholarship]
@@ -228,6 +241,8 @@ programs:
     url: https://www.sacnas.org/conference
     deadline: 2027-05-15
     date_confirmed: false
+    event_date: 2027-10-28
+    location: Kansas City, MO (travel scholarships available)
     recurs_annually: true
     cc_friendly: true
     eligibility: Open to undergraduates including community college students. Travel scholarships are a separate, earlier deadline.
@@ -302,6 +317,7 @@ programs:
     org: Goldwater Foundation
     url: https://goldwaterscholarship.gov/important-dates/
     deadline: 2027-01-29
+    deadline_time: 3 PM Pacific (5 PM Central)
     date_confirmed: true
     recurs_annually: true
     cc_friendly: true
@@ -323,7 +339,7 @@ programs:
     recurs_annually: true
     cc_friendly: true
     stipend: Money for junior and senior year plus a paid summer internship
-    eligibility: Community college students transferring to a four year school as juniors in fall 2027 can apply.
+    eligibility: Community college students transferring to a four year school as juniors in fall 2027 can apply. US citizen, 3.0 GPA, and you need proof that you applied to a four year school.
     summary: Pays for your last two years and puts you in a paid NOAA internship the summer in between.
     roles: ["Engineering", "Natural Sciences", "Computer Science", "Math & Data"]
     tags: [scholarship]
@@ -519,6 +535,22 @@ programs:
     eligibility: Anyone can join, free.
     summary: NASA's free global hackathon, November 14 to 15. You don't need to code to be useful on a team. Could be a fun club team.
     roles: ["Computer Science", "Engineering", "Natural Sciences", "Math & Data", "Business"]
+    tags: [conference]
+
+  - name: Hacktech 2027 (Caltech)
+    category: conference
+    org: Caltech
+    url: https://hack.caltech.edu/
+    deadline: 2027-01-09
+    deadline_time: 11:59 PM Pacific
+    event_date: 2027-02-26
+    location: Caltech, Pasadena
+    date_confirmed: true
+    recurs_annually: false
+    cc_friendly: true
+    eligibility: Undergrads at four year schools and community colleges can apply.
+    summary: Caltech's student hackathon, February 26 to 28 in Pasadena. You have to apply to get in, and community college students are allowed.
+    roles: ["Computer Science", "Engineering", "Math & Data"]
     tags: [conference]
 
   - name: DiamondHacks 2027 (UC San Diego)
